@@ -441,11 +441,11 @@ p_r2
 
 #### Brief Discussion
 
-Biggest gain happens early (≈ 1 → 100 trees).
+The most dramatic improvements occur early in the ensemble—going from 1 to 100 trees cuts RMSE roughly in half, reflecting a rapid reduction in prediction error as more diverse perspectives are added to the ensemble.
 
-After ~500–1000 trees, diminishing returns: tiny RMSE/R² changes for big tree increases.
+After approximately 500–1000 trees, we observe classic diminishing returns. The performance curve flattens, with additional trees providing marginal gains. The difference between 1000 and 5000 trees is relatively small in practical terms.
 
-Adding more trees mainly stabilizes predictions (lower variance), not large accuracy jumps.
+This pattern reveals that **adding more trees primarily reduces prediction variance** rather than significantly improving accuracy. Random forests work by averaging many weak learners, and once you have enough trees to capture the underlying patterns, additional trees mainly serve to stabilize predictions across different bootstrap samples. For most real-world applications, 500–1000 trees represents an optimal balance between performance and computational efficiency.
 
 ### 2) Overfitting Comparison: Decision Trees vs Random Forests
 
@@ -513,9 +513,9 @@ grid.arrange(p_dt, p_rf, ncol=2)
 
 #### Why the difference?
 
-Single tree memorizes idiosyncrasies as depth grows ⇒ overfits.
+Individual decision trees overfit through a process of memorization: as tree depth increases, the model captures increasingly specific patterns in the training data, including noise and idiosyncrasies that don't generalize to new data. The gap between train and test RMSE grows larger because the model is learning the training set too well.
 
-Random Forest averages many bootstrapped trees with random feature subsets ⇒ variance drops and overfitting is muted.
+Random forests prevent overfitting through three key mechanisms: (1) **bootstrap sampling** ensures each tree sees different data, (2) **random feature selection** forces diversity in how features are used, and (3) **averaging across many trees** smooths out individual tree errors. The ensemble's variance decreases as more trees are added, without the classic overfitting curve seen in single trees. This is why random forests can handle complexity (many trees) without suffering the train-test performance gap that plagues deep individual trees.
 
 ### 3) Linear Regression vs Random Forest Comparison
 
@@ -550,8 +550,8 @@ compare_tbl
 
 #### Interpretation
 
-RF(100) typically beats Linear Regression by a meaningful margin (non-linearities captured).
+**Random Forest (100 trees) typically outperforms Linear Regression by a meaningful margin**, often achieving 15–25% lower RMSE. This improvement reflects random forests' ability to capture non-linear relationships and feature interactions that linear models miss. In this housing price prediction task, variables like square footage and zip code interact in complex ways that linear models cannot represent.
 
-RF(1000) improves a little more, showing the classic diminishing returns pattern.
+**Random Forest (1000 trees) provides modest additional improvement** over the 100-tree model, demonstrating the classic diminishing returns pattern. The benefit of moving from 100 to 1000 trees is much smaller than going from 1 to 100 trees.
 
-Use RF when accuracy matters and you can trade some interpretability; use Linear Regression when simplicity & explainability are the priority.
+**When to use each approach:** Choose **Random Forests** when prediction accuracy is the primary concern and you can accept some loss of interpretability. They excel with non-linear relationships, feature interactions, and noisy, complex datasets. Choose **Linear Regression** when interpretability and explainability are priorities—when you need to understand how individual features affect the outcome, when you need actionable insights from coefficients, or when computational simplicity and speed matter. Linear models remain valuable for inference, regulatory compliance, and contexts where stakeholders need to understand "why" the model makes its predictions.
