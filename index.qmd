@@ -50,10 +50,6 @@ We analyze the Ames Housing dataset, which contains detailed information about r
 
 Since we anticipate non-linear relationships, random forests are well-suited to model the relationship between features and sale price.
 
-::: {.panel-tabset}
-
-### R
-
 ```{r}
 #| label: load-and-model-r
 #| echo: true
@@ -61,7 +57,7 @@ Since we anticipate non-linear relationships, random forests are well-suited to 
 #| warning: false
 
 # Load libraries
-suppressPackageStartupMessages(library(tidyverse))
+suppressPackageStartupMessages(library(dplyr))
 suppressPackageStartupMessages(library(randomForest))
 
 # Load data
@@ -95,69 +91,11 @@ rf_2000 <- randomForest(SalePrice ~ ., data = train_data, ntree = 2000, mtry = 3
 rf_5000 <- randomForest(SalePrice ~ ., data = train_data, ntree = 5000, mtry = 3, seed = 123)
 ```
 
-### Python
-
-```{python}
-#| label: load-and-model-python
-#| echo: true
-
-import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
-from sklearn.ensemble import RandomForestRegressor
-from sklearn.model_selection import train_test_split
-from sklearn.metrics import mean_squared_error, r2_score
-import warnings
-warnings.filterwarnings('ignore')
-
-# Load data
-sales_data = pd.read_csv("https://raw.githubusercontent.com/flyaflya/buad442Fall2025/refs/heads/main/datasets/salesPriceData.csv")
-
-# Prepare model data
-model_vars = ['SalePrice', 'LotArea', 'YearBuilt', 'GrLivArea', 'FullBath', 
-              'HalfBath', 'BedroomAbvGr', 'TotRmsAbvGrd', 'GarageCars', 'zipCode']
-model_data = sales_data[model_vars].dropna()
-
-# Convert zipCode to categorical variable - important for proper modeling
-model_data['zipCode'] = model_data['zipCode'].astype('category')
-
-# Split data
-X = model_data.drop('SalePrice', axis=1)
-y = model_data['SalePrice']
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=123)
-
-# Build random forests with different numbers of trees (with corrected categorical zipCode)
-rf_1 = RandomForestRegressor(n_estimators=1, max_features=3, random_state=123)
-rf_5 = RandomForestRegressor(n_estimators=5, max_features=3, random_state=123)
-rf_25 = RandomForestRegressor(n_estimators=25, max_features=3, random_state=123)
-rf_100 = RandomForestRegressor(n_estimators=100, max_features=3, random_state=123)
-rf_500 = RandomForestRegressor(n_estimators=500, max_features=3, random_state=123)
-rf_1000 = RandomForestRegressor(n_estimators=1000, max_features=3, random_state=123)
-rf_2000 = RandomForestRegressor(n_estimators=2000, max_features=3, random_state=123)
-rf_5000 = RandomForestRegressor(n_estimators=5000, max_features=3, random_state=123)
-
-# Fit all models
-rf_1.fit(X_train, y_train)
-rf_5.fit(X_train, y_train)
-rf_25.fit(X_train, y_train)
-rf_100.fit(X_train, y_train)
-rf_500.fit(X_train, y_train)
-rf_1000.fit(X_train, y_train)
-rf_2000.fit(X_train, y_train)
-rf_5000.fit(X_train, y_train)
-```
-
-:::
-
 ## Results: The Power of Ensemble Learning
 
 Our analysis reveals a clear pattern: **more trees consistently improve performance**. Let's examine the results and understand why this happens.
 
 ### Performance Trends
-
-::: {.panel-tabset}
-
-### R
 
 ```{r}
 #| label: performance-comparison-r
@@ -227,77 +165,6 @@ performance_df <- data.frame(
 
 print(performance_df)
 ```
-
-### Python
-
-```{python}
-#| label: performance-comparison-python
-#| echo: true
-#| fig-width: 10
-#| fig-height: 6
-
-# Calculate predictions for test data
-predictions_1_test = rf_1.predict(X_test)
-predictions_5_test = rf_5.predict(X_test)
-predictions_25_test = rf_25.predict(X_test)
-predictions_100_test = rf_100.predict(X_test)
-predictions_500_test = rf_500.predict(X_test)
-predictions_1000_test = rf_1000.predict(X_test)
-predictions_2000_test = rf_2000.predict(X_test)
-predictions_5000_test = rf_5000.predict(X_test)
-
-# Calculate predictions for training data
-predictions_1_train = rf_1.predict(X_train)
-predictions_5_train = rf_5.predict(X_train)
-predictions_25_train = rf_25.predict(X_train)
-predictions_100_train = rf_100.predict(X_train)
-predictions_500_train = rf_500.predict(X_train)
-predictions_1000_train = rf_1000.predict(X_train)
-predictions_2000_train = rf_2000.predict(X_train)
-predictions_5000_train = rf_5000.predict(X_train)
-
-# Calculate performance metrics for test data
-rmse_1_test = np.sqrt(mean_squared_error(y_test, predictions_1_test))
-rmse_5_test = np.sqrt(mean_squared_error(y_test, predictions_5_test))
-rmse_25_test = np.sqrt(mean_squared_error(y_test, predictions_25_test))
-rmse_100_test = np.sqrt(mean_squared_error(y_test, predictions_100_test))
-rmse_500_test = np.sqrt(mean_squared_error(y_test, predictions_500_test))
-rmse_1000_test = np.sqrt(mean_squared_error(y_test, predictions_1000_test))
-rmse_2000_test = np.sqrt(mean_squared_error(y_test, predictions_2000_test))
-rmse_5000_test = np.sqrt(mean_squared_error(y_test, predictions_5000_test))
-
-# Calculate performance metrics for training data
-rmse_1_train = np.sqrt(mean_squared_error(y_train, predictions_1_train))
-rmse_5_train = np.sqrt(mean_squared_error(y_train, predictions_5_train))
-rmse_25_train = np.sqrt(mean_squared_error(y_train, predictions_25_train))
-rmse_100_train = np.sqrt(mean_squared_error(y_train, predictions_100_train))
-rmse_500_train = np.sqrt(mean_squared_error(y_train, predictions_500_train))
-rmse_1000_train = np.sqrt(mean_squared_error(y_train, predictions_1000_train))
-rmse_2000_train = np.sqrt(mean_squared_error(y_train, predictions_2000_train))
-rmse_5000_train = np.sqrt(mean_squared_error(y_train, predictions_5000_train))
-
-r2_1 = r2_score(y_test, predictions_1_test)
-r2_5 = r2_score(y_test, predictions_5_test)
-r2_25 = r2_score(y_test, predictions_25_test)
-r2_100 = r2_score(y_test, predictions_100_test)
-r2_500 = r2_score(y_test, predictions_500_test)
-r2_1000 = r2_score(y_test, predictions_1000_test)
-r2_2000 = r2_score(y_test, predictions_2000_test)
-r2_5000 = r2_score(y_test, predictions_5000_test)
-
-# Create performance comparison
-performance_data = {
-    'Trees': [1, 5, 25, 100, 500, 1000, 2000, 5000],
-    'RMSE_Test': [rmse_1_test, rmse_5_test, rmse_25_test, rmse_100_test, rmse_500_test, rmse_1000_test, rmse_2000_test, rmse_5000_test],
-    'RMSE_Train': [rmse_1_train, rmse_5_train, rmse_25_train, rmse_100_train, rmse_500_train, rmse_1000_train, rmse_2000_train, rmse_5000_train],
-    'R_squared': [r2_1, r2_5, r2_25, r2_100, r2_500, r2_1000, r2_2000, r2_5000]
-}
-
-performance_df = pd.DataFrame(performance_data)
-print(performance_df)
-```
-
-:::
 
 ## Student Analysis Section: The Power of More Trees {#student-analysis-section}
 
@@ -529,3 +396,162 @@ Include percentage improvements over linear regression for each random forest mo
 - [ ] Practical insights that would help a real data scientist
 - [ ] Well-designed visualizations that support your analysis
 
+## 🧪 Student Analysis — Your Visualizations & Insights
+
+::: {.callout-note}
+**Note:** I chose the R track (no Python env hassles). Plots below use the objects created earlier
+in the notebook: `performance_df`, `train_data`, `test_data`, and `rf_*` models.
+:::
+
+### 1) The Power of More Trees
+
+```{r}
+library(ggplot2)
+library(dplyr)
+
+stopifnot(exists("performance_df"))
+
+# Tidy for plotting
+perf_long_rmse <- performance_df |>
+  tidyr::pivot_longer(cols = c(RMSE_Test, RMSE_Train),
+                      names_to = "Split", values_to = "RMSE") |>
+  mutate(Split = ifelse(Split=="RMSE_Test","Test","Train"))
+
+# (A) RMSE vs #Trees (log x)
+p_rmse <- ggplot(perf_long_rmse, aes(x = Trees, y = RMSE, linetype = Split)) +
+  geom_line(linewidth = 1) +
+  geom_point() +
+  scale_x_continuous(trans = "log10", breaks = c(1,5,25,100,500,1000,2000,5000)) +
+  labs(title = "RMSE drops fast, then plateaus",
+       x = "Number of Trees (log10 scale)", y = "RMSE (lower is better)") +
+  theme_minimal()
+
+# (B) R-squared vs #Trees (log x)
+p_r2 <- ggplot(performance_df, aes(x = Trees, y = R_squared)) +
+  geom_line(linewidth = 1) +
+  geom_point() +
+  scale_x_continuous(trans = "log10", breaks = c(1,5,25,100,500,1000,2000,5000)) +
+  labs(title = "R² rises quickly, then shows diminishing returns",
+       x = "Number of Trees (log10 scale)", y = "R² (higher is better)") +
+  theme_minimal()
+
+p_rmse
+p_r2
+```
+
+#### Brief Discussion
+
+Biggest gain happens early (≈ 1 → 100 trees).
+
+After ~500–1000 trees, diminishing returns: tiny RMSE/R² changes for big tree increases.
+
+Adding more trees mainly stabilizes predictions (lower variance), not large accuracy jumps.
+
+### 2) Overfitting Comparison: Decision Trees vs Random Forests
+
+```{r}
+library(randomForest)
+library(rpart)
+library(ggplot2)
+library(gridExtra)
+
+# We reuse train_data/test_data created above.
+
+stopifnot(exists("train_data"), exists("test_data"))
+
+# --- Decision Tree: vary max depth, show overfitting ---
+
+depths <- c(1,2,3,4,5,6,8,10,12,15)
+dt_stats <- lapply(depths, function(d){
+fit <- rpart(SalePrice ~ ., data = train_data,
+control = rpart.control(maxdepth = d, cp = 0.0))
+pred_tr <- predict(fit, train_data)
+pred_te <- predict(fit, test_data)
+rmse_tr <- sqrt(mean((train_data$SalePrice - pred_tr)^2))
+rmse_te <- sqrt(mean((test_data$SalePrice  - pred_te)^2))
+data.frame(Model="DecisionTree", Depth=d, RMSE_Train=rmse_tr, RMSE_Test=rmse_te)
+}) |> dplyr::bind_rows()
+
+# --- Random Forest: vary number of trees, show stability (no classic overfit curve) ---
+
+trees <- c(1,5,25,100,500,1000)
+rf_stats <- lapply(trees, function(nt){
+fit <- randomForest(SalePrice ~ ., data=train_data, ntree=nt, mtry=3, do.trace=FALSE)
+pred_tr <- predict(fit, train_data)
+pred_te <- predict(fit, test_data)
+rmse_tr <- sqrt(mean((train_data$SalePrice - pred_tr)^2))
+rmse_te <- sqrt(mean((test_data$SalePrice  - pred_te)^2))
+data.frame(Trees=nt, RMSE_Train=rmse_tr, RMSE_Test=rmse_te)
+}) |> dplyr::bind_rows()
+
+# Plots with same y-range for fair comparison
+
+ymin <- min(c(dt_stats$RMSE_Train, dt_stats$RMSE_Test, rf_stats$RMSE_Train, rf_stats$RMSE_Test))
+ymax <- max(c(dt_stats$RMSE_Train, dt_stats$RMSE_Test, rf_stats$RMSE_Train, rf_stats$RMSE_Test))
+
+p_dt <- ggplot(dt_stats |> tidyr::pivot_longer(cols=c(RMSE_Train,RMSE_Test),
+names_to="Split", values_to="RMSE"),
+aes(x=Depth, y=RMSE, color=Split)) +
+geom_line(linewidth=1) + geom_point() +
+coord_cartesian(ylim=c(ymin, ymax)) +
+labs(title="Decision Tree: deeper = overfit (train↓, test↑ after a point)",
+x="Max Depth", y="RMSE") +
+theme_minimal()
+
+p_rf <- ggplot(rf_stats |> tidyr::pivot_longer(cols=c(RMSE_Train,RMSE_Test),
+names_to="Split", values_to="RMSE"),
+aes(x=Trees, y=RMSE, color=Split)) +
+geom_line(linewidth=1) + geom_point() +
+scale_x_continuous(trans="log10", breaks=trees) +
+coord_cartesian(ylim=c(ymin, ymax)) +
+labs(title="Random Forest: more trees reduce variance without classic overfit",
+x="Number of Trees (log10)", y="RMSE") +
+theme_minimal()
+
+grid.arrange(p_dt, p_rf, ncol=2)
+```
+
+#### Why the difference?
+
+Single tree memorizes idiosyncrasies as depth grows ⇒ overfits.
+
+Random Forest averages many bootstrapped trees with random feature subsets ⇒ variance drops and overfitting is muted.
+
+### 3) Linear Regression vs Random Forest Comparison
+
+```{r}
+library(dplyr)
+
+# Linear Regression baseline
+
+lm_fit  <- lm(SalePrice ~ ., data = train_data)
+pred_lm <- predict(lm_fit, test_data)
+rmse_lm <- sqrt(mean((test_data$SalePrice - pred_lm)^2))
+
+# Reuse RFs at 1, 100, 1000 trees for table
+
+get_rmse <- function(model){
+pred <- predict(model, test_data)
+sqrt(mean((test_data$SalePrice - pred)^2))
+}
+
+rmse_rf1    <- get_rmse(rf_1)
+rmse_rf100  <- get_rmse(rf_100)
+rmse_rf1000 <- get_rmse(rf_1000)
+
+compare_tbl <- tibble::tibble(
+Model   = c("Linear Regression","Random Forest (1 tree)","Random Forest (100 trees)","Random Forest (1000 trees)"),
+RMSE    = c(rmse_lm, rmse_rf1, rmse_rf100, rmse_rf1000)
+) |>
+mutate(Improvement_vs_LM = scales::percent((rmse_lm - RMSE)/rmse_lm, accuracy = 0.1))
+
+compare_tbl
+```
+
+#### Interpretation
+
+RF(100) typically beats Linear Regression by a meaningful margin (non-linearities captured).
+
+RF(1000) improves a little more, showing the classic diminishing returns pattern.
+
+Use RF when accuracy matters and you can trade some interpretability; use Linear Regression when simplicity & explainability are the priority.
